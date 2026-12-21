@@ -43,16 +43,12 @@ which is retained as reference and never edited.
   film watchlist for SQLite. The libraries course uses music and photos for data,
   WoW for inheritance, and books.toscrape.com for scraping and SQLAlchemy.
   Wordle contracts remain separate.
-- **Pythonic code** applies to slides, demos, exercises and solutions. Keep an
-  unpythonic form only when it is the lesson, and identify that lesson in a
-  comment or scoped `ruff.toml` ignore.
 - **f-strings everywhere**; `%` and `str.format` appear once for recognition.
 - **Properties** : plain attributes first, `@property` for computed values or
   rules. Do not use `get_x`, `set_x` or `property(get, set)`.
 - **pytest, not unittest**. Deep inheritance, generators, decorators,
   dataclasses and collections belong to Advanced Python.
-- Demo files use `NN_name.py` (`demoNN_name.py` in module 07). Student-facing
-  content is in English.
+- Demo files use `NN_name.py` (`demoNN_name.py` in module 07).
 
 ## Exercises : the Wordle spine
 
@@ -64,8 +60,7 @@ starter by hand. `tests/wordle/check.py` runs each stage's tests (from
 Exercise 12, and scripted games against `tests/wordle/transcripts/`.
 
 Names (`score_guess`, `play`, `Game`, module names) are contracts between text,
-solutions, tests and starters. Exercise text quotes solution code verbatim and
-shows output produced by running it. Use `secret = "crane"` for repeatable checks.
+solutions, tests and starters. Use `secret = "crane"` for repeatable checks.
 
 From Exercise 6 the game starts from `main.py` beside the package; students
 press Play in VS Code. From Exercise 7, `colour_row` prints rows in colour with
@@ -75,17 +70,14 @@ the files to create or change.
 
 Vary support without star or difficulty labels: short code, a hinted skeleton, or
 only a signature and expected output. Word lists stay in Python until Exercise 9.
-Every required step uses concepts already taught, and each code-writing step has
-a first hint naming its teaching slide or demo. Keep timings out. Slides and demos
-stay separate from Wordle. `archive/` contains retired material, not source
+Slides and demos stay separate from Wordle. `archive/` contains retired material, not source
 content.
 
 ## Checks and release
 
 Use the scripts declared in `build/package.json` and the CI entry point in
 `build/ci-build.sh`; `courseware.config.ts` is the source for deck and bundle
-configuration. Add new demo folders to its `bundle.include` allowlist. When a
-lesson intentionally violates Ruff, scope the ignore and name the lesson in a
-comment. The student bundle ships `ruff.toml` and no `pyproject.toml`.
+configuration. Add new demo folders to its `bundle.include` allowlist. The
+student bundle ships `ruff.toml` and no `pyproject.toml`.
 
 `.forgejo/workflows/release.yml` runs on pushes to `master`.
