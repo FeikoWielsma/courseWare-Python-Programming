@@ -184,6 +184,15 @@ jobs:
           template=$(bun run build/toolchain.ts --path)
           echo "TEMPLATE=$template" >> "$GITHUB_ENV"
 
+      # The job token cannot download release assets of a private repository (HTTP 404), so a push
+      # syncs from the release this run prepared. A sync_tag retry still downloads the release.
+      - name: Restore the prepared release
+        if: ${{ !inputs.sync_tag }}
+        uses: https://github.com/actions/download-artifact@v3
+        with:
+          name: release-${{ github.sha }}
+          path: .courseware/release
+
       - name: Synchronise the student repository and its GitHub mirror
         shell: bash
         env:
@@ -192,6 +201,13 @@ jobs:
           STUDENT_MIRROR_DEPLOY_KEY: ${{ secrets.STUDENT_MIRROR_DEPLOY_KEY }}
           SYNC_TAG: ${{ inputs.sync_tag }}
         run: |
-          args=(--release)
-          if [[ -n "$SYNC_TAG" ]]; then args+=("$SYNC_TAG"); fi
-          bun run --cwd build sync-student -- "${args[@]}"
+          set -e
+          if [[ -n "$SYNC_TAG" ]]; then
+            bun run --cwd build sync-student -- --release "$SYNC_TAG"
+          else
+            bundle=Python-Programming-student.zip
+            cd .courseware/release
+            unzip -q -o upload.zip "$bundle" || python3 -c "import sys, zipfile; zipfile.ZipFile('upload.zip').extract(sys.argv[1])" "$bundle"
+            cd "$GITHUB_WORKSPACE"
+            bun run --cwd build sync-student -- --from "$GITHUB_WORKSPACE/.courseware/release/$bundle"
+          fi
