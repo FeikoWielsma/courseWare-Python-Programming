@@ -49,7 +49,7 @@ export default {
       'reference',
       'libraries',
     ],
-    exclude: ['libraries/build', 'libraries/src'],
+    exclude: ['libraries/build', 'libraries/src', 'reference/books'],
     // The offline exercise site (bun run site); students open site/index.html from disk.
     // Add a root-level shortcut in the student checkout and ZIP.
     generated: { site: 'build/site/dist', '.': 'build/site/student-shortcut' },

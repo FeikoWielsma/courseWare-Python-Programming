@@ -38,7 +38,7 @@ material, so a `git pull` always gives you the latest version.
   and data files.
 - **`appendices/`** : the appendix decks and their exercises.
 - **`reference/`** : background reading, none of it required. The official
-  Python 3.14 documentation as PDFs, articles on single topics, books,
+  Python 3.14 documentation as PDFs, articles on single topics,
   cheatsheets, and material on GUI work, notebooks and packaging. It has its
   own `README.md` describing what is where.
 

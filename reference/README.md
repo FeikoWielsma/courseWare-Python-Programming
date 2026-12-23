@@ -31,10 +31,6 @@ files, f-strings, `with`, subprocesses, sockets and more. Quality and age vary,
 so treat them as a starting point rather than as authority; where one disagrees
 with the official documentation, the documentation wins.
 
-## `books/`
-
-Full-length books, for reading rather than reference.
-
 ## `cheatsheets/`
 
 One-page summaries to keep beside you while you work.
