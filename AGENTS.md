@@ -23,8 +23,8 @@ shared changes in a worktree that keeps other courses building.
 Eleven modules and three appendices (`12-appendix-type-hinting`,
 `13-appendix-libraries`, `14-appendix-python-tooling`) use Markdown slides with
 native Slidev additions and runnable demos. Thirteen exercises build one Wordle
-game. Modules 01 to 11 came from `archive/PRG400-Python-Programming_og.pdf`,
-which is retained as reference and never edited.
+game. Modules 01 to 11 came from the original PDF deck; it is in the git history as
+`archive/PRG400-Python-Programming_og.pdf` (last in commit `cadf135`).
 
 ## Course-specific rules
 
@@ -70,8 +70,8 @@ the files to create or change.
 
 Vary support without star or difficulty labels: short code, a hinted skeleton, or
 only a signature and expected output. Word lists stay in Python until Exercise 9.
-Slides and demos stay separate from Wordle. `archive/` contains retired material, not source
-content.
+Slides and demos stay separate from Wordle. `archive/` receives the generated Marp fallbacks; it
+holds no source content.
 
 ## Checks and release
 

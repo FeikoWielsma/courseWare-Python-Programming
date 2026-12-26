@@ -41,8 +41,9 @@ Graphical user interface material. **This is not part of PRG400**, which is a
 language fundamentals course, but Python GUI work is a common next question.
 
 - `tkinter/` and `tkinter-extra/` : the toolkit that ships with Python
-- `qt-examples/` : the PySide and PyQt bindings, by example
-- `examples/` and the two PDFs : a survey of the options
+- `Python3 GUI libraries.pdf` : a survey of the options
+
+Qt examples for PySide6 are in `../libraries/reference/gui/`.
 
 ## `jupyter/`
 
