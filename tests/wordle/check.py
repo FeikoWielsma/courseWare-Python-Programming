@@ -88,45 +88,38 @@ def main() -> int:
             continue
         number = int(name[:2])
         if number == 13:
-            test_files = [
-                path
+            has_tests = any(
+                ".venv" not in path.parts and "__pycache__" not in path.parts
                 for path in stage.rglob("test_*.py")
-                if ".venv" not in path.parts and "__pycache__" not in path.parts
-            ]
-            if test_files:
-                try:
-                    test_output = run(["uv", "run", "pytest", "-q"], stage)
-                    match = re.search(r"(\d+) passed", test_output)
-                    count = match.group(1) if match else "unknown number of"
-                    print(f"{name}: pytest passed ({count} tests)")
-                except RuntimeError as error:
-                    print(error)
-                    failures += 1
+            )
+            command, env_extra = ["uv", "run", "pytest", "-q"], None
         else:
             test_dir = ROOT / "tests" / "wordle" / "stages" / name
-            if test_dir.is_dir():
-                try:
-                    test_output = run(
-                        [
-                            sys.executable,
-                            "-m",
-                            "pytest",
-                            "-q",
-                            str(test_dir),
-                            "--rootdir",
-                            str(stage),
-                            "-o",
-                            f"pythonpath={stage}",
-                        ],
-                        stage,
-                        env_extra={"PYTHONPATH": str(stage)},
-                    )
-                    match = re.search(r"(\d+) passed", test_output)
-                    count = match.group(1) if match else "unknown number of"
-                    print(f"{name}: pytest passed ({count} tests)")
-                except RuntimeError as error:
-                    print(error)
-                    failures += 1
+            has_tests = test_dir.is_dir()
+            command = [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                str(test_dir),
+                "--rootdir",
+                str(stage),
+                "-o",
+                f"pythonpath={stage}",
+            ]
+            env_extra = {"PYTHONPATH": str(stage)}
+        if has_tests:
+            try:
+                test_output = run(command, stage, env_extra=env_extra)
+                match = re.search(r"(\d+) passed", test_output)
+                count = match.group(1) if match else "unknown number of"
+                print(f"{name}: pytest passed ({count} tests)")
+            except RuntimeError as error:
+                print(error)
+                failures += 1
+        elif number >= 5:
+            print(f"missing tests: {name}")
+            failures += 1
         if number >= 12:
             try:
                 run(["uv", "run", "mypy", "wordle", "main.py"], stage)
