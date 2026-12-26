@@ -53,9 +53,13 @@ class ServerModel(QAbstractTableModel):
         return len(COLUMNS)
 
     def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
-        if role != Qt.ItemDataRole.DisplayRole:
-            return None
-        return self._rows[index.row()][COLUMNS[index.column()]]
+        column = COLUMNS[index.column()]
+        value = self._rows[index.row()][column]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return value
+        if role == Qt.ItemDataRole.UserRole:  # what the proxy sorts on
+            return float(value or 0) if column.endswith("_gb") else value
+        return None
 
     def headerData(  # noqa: N802
         self,
@@ -82,6 +86,7 @@ class InventoryWindow(QMainWindow):
         # sorts it. Nothing in ServerModel knows this is happening.
         self.proxy = QSortFilterProxyModel()
         self.proxy.setSourceModel(model)
+        self.proxy.setSortRole(Qt.ItemDataRole.UserRole)
         self.proxy.setFilterKeyColumn(-1)  # search every column
         self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
 

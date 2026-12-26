@@ -18,6 +18,7 @@ print(engine.dialect.name)
 
 # begin() commits on the way out. connect() does not.
 with engine.begin() as connection:
+    connection.execute(text("DROP TABLE IF EXISTS note"))
     connection.execute(text("CREATE TABLE note (body TEXT)"))
     connection.execute(text("INSERT INTO note VALUES ('written inside begin')"))
 

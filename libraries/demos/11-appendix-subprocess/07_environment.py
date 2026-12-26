@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 CHILD = "import os; print('GREETING =', os.environ.get('GREETING', '(unset)'))"
 
@@ -22,6 +23,7 @@ if __name__ == "__main__":
     # working directory. Better than os.chdir(), which affects everything.
     here = subprocess.run(
         [sys.executable, "-c", "from pathlib import Path; print(Path.cwd().name)"],
+        cwd=Path(__file__).parent,
         capture_output=True,
         text=True,
         check=True,

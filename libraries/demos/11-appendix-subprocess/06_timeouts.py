@@ -12,7 +12,7 @@ if __name__ == "__main__":
         print("raised   :", type(error).__name__)
         print("command  : a sleep of 30 seconds")
         print("waited   :", error.timeout, "seconds")
-        print("running behind you.")
+        print("outcome  : killed, nothing is left running")
 
     quick = [sys.executable, "-c", "print('finished in time')"]
     done = subprocess.run(quick, timeout=30, capture_output=True, text=True, check=True)

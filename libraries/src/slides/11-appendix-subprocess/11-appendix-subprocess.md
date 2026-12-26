@@ -142,7 +142,7 @@ except subprocess.TimeoutExpired as error:
     print("raised   :", type(error).__name__)
     print("command  : a sleep of 30 seconds")
     print("waited   :", error.timeout, "seconds")
-    print("running behind you.")
+    print("outcome  : killed, nothing is left running")
 ```
 
 > `demo06 · timeouts`
