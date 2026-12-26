@@ -41,8 +41,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     matches = [line for line in lines if args.pattern in line]
-    if not args.quiet:
-        print(len(matches) if args.count else "\n".join(matches))
+    if args.count and not args.quiet:
+        print(len(matches))
+    elif matches and not args.quiet:
+        print("\n".join(matches))
 
     # grep's convention: 0 when something was found, 1 when nothing was.
     return 0 if matches else 1

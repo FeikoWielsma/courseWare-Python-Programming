@@ -1,4 +1,4 @@
-.prg-wordle-dialog { width: min(24rem, calc(100% - 2rem)); max-width: none; border: 1px solid var(--line, #888); border-radius: 1rem; padding: 1.25rem; color: var(--ink, #222); background: var(--paper, #fff); box-shadow: 0 1rem 4rem #0006; }
+.prg-wordle-dialog { width: min(24rem, calc(100% - 2rem)); max-width: none; border: 1px solid var(--line, #888); border-radius: 1rem; padding: 1.25rem; color: var(--ink, #222); background: var(--paper, #fff); box-shadow: 0 1rem 4rem #0006; outline: none; }
 .prg-wordle-dialog::backdrop { background: #0008; }
 .prg-wordle-dialog h2 { margin: 0 0 .35rem; }
 .prg-wordle-help { margin: 0 0 1rem; }

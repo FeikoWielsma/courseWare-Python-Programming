@@ -5,7 +5,7 @@ def init(data):
 
 
 def lookup(data, label, name):
-    if not data[label].has_key(name):
+    if name not in data[label]:
         return None
     return data[label][name]
 

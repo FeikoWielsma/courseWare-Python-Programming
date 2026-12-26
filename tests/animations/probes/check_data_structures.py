@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+import copy
 import io
 import json
 import re
@@ -145,7 +146,8 @@ def execute(slide: Slide) -> list[tuple[dict[str, Any], list[str], dict[str, Any
 def snapshot(namespace: dict[str, Any]) -> dict[str, Any]:
     """The namespace, and each collection's items as the objects themselves."""
     collections = (list, dict, set)
-    state: dict[str, Any] = {"__ns__": namespace}
+    values = {name: value for name, value in namespace.items() if name != "__builtins__"}
+    state: dict[str, Any] = {"__ns__": copy.deepcopy(values)}
     for name, value in namespace.items():
         if isinstance(value, collections):
             state[name] = {

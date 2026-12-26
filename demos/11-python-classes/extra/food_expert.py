@@ -1,5 +1,5 @@
 class FoodExpert:
-    def init(self):
+    def __init__(self):
         self.good_food = []
 
     def add_good_food(self, food):

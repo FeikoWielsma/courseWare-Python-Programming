@@ -18,7 +18,7 @@ class Character:
         return self.health > 0
 
 
-# The same calling code as in 06_computedproperty.py
+# The same calling code as in 07_computedproperty.py
 jaina = Character("Jaina", 30)
 print(jaina.is_alive)
 jaina.health = 0

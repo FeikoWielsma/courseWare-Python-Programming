@@ -363,6 +363,8 @@ def compare_name_state(
             f"state {k} frames: Python {sorted(actual_runtime_frames)}, "
             f"displayed {sorted(expected_runtime_frames)}",
         )
+    if not names_by_frame.keys() & {"global", "names"}:
+        fail(slide.file, f"state {k} omits the global frame")
     # Scope frame names correspond to displayed frame ids, not labels.
     for frame_id, bindings in names_by_frame.items():
         label = next(
@@ -420,9 +422,10 @@ def compare_name_state(
                             f"state {k} list {data_id} shows {shown_object['items']}, "
                             f"Python has {actual_items}",
                         )
-    # Every name in the execution stack must be represented, except Python's
-    # function internals and module metadata.
-    return None
+        # Every name in the frame must be represented, except module metadata.
+        missing = {name for name in python_frame if not name.startswith("__")} - set(bindings)
+        if missing:
+            fail(slide.file, f"state {k} omits {sorted(missing)} from {label}")
 
 
 def verify_static(slide: Slide) -> None:

@@ -31,7 +31,7 @@ class F3(N, A, B):
 
 class F4(A, B, N, M):
     def __init__(self):
-        print("F3", end=" ")
+        print("F4", end=" ")
         super().__init__()
 
 

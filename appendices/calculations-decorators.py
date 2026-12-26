@@ -2,9 +2,9 @@ def benchmark(func):
     """ A decorator that prints the time a function takes to execute. """
     import time
     def wrapper(*args, **kwargs):
-        t = time.clock()
+        t = time.perf_counter()
         res = func(*args, **kwargs)
-        print (func.__name__, time.clock()-t)
+        print (func.__name__, time.perf_counter()-t)
         return res
     return wrapper
 
@@ -63,7 +63,7 @@ def divide (i, j):
 #     return ilist
 
 def convertointlist(slist):
-    return [int[x] for x in slist]
+    return [int(x) for x in slist]
 
 @counter
 @logging

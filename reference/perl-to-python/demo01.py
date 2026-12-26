@@ -1,2 +1,2 @@
-for line in file('filename.txt'):
-    print(line)
+for line in open('filename.txt'):
+    print(line, end='')

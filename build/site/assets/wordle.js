@@ -17,6 +17,7 @@
   function build() {
     dialog = document.createElement('dialog');
     dialog.className = 'prg-wordle-dialog';
+    dialog.tabIndex = -1;
     dialog.setAttribute('aria-labelledby', 'prg-wordle-title');
     dialog.innerHTML = '<h2 id="prg-wordle-title">Wordle</h2><p class="prg-wordle-help">Six guesses. Type letters, then press Enter.</p><div class="prg-wordle-grid" aria-label="Guess tiles" aria-live="polite"></div><div class="prg-wordle-keyboard" aria-label="Wordle keyboard"></div><p class="prg-wordle-message" role="status" aria-live="polite"></p><div class="prg-wordle-actions"><span>Type <kbd>wordle</kbd> anywhere on the page to open.</span><button type="button" data-close>Close</button></div>';
     document.body.appendChild(dialog);
@@ -40,6 +41,7 @@
   }
   function keyButton(label) {
     var button = document.createElement('button'); button.type = 'button'; button.className = 'prg-wordle-key'; button.textContent = label;
+    button.addEventListener('mousedown', function (event) { event.preventDefault(); });
     button.addEventListener('click', function () { onKey(label); });
     return button;
   }
@@ -48,7 +50,7 @@
     if (dialog.open) return;
     focusBefore = document.activeElement;
     dialog.showModal();
-    dialog.querySelector('[data-close]').focus();
+    dialog.focus();
   }
   function close() {
     if (!dialog || !dialog.open) return;

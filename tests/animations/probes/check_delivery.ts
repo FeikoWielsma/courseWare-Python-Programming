@@ -110,13 +110,13 @@ await withBrowser({ origin: originOption || pathToFileURL(presentation!).href },
   require((await state(topic.id))[0] === '0', 'Wheel reverse after zoom exclusion failed.');
   console.log('PASS Ctrl+wheel exclusion');
 
-  await page.evaluate(() => {
+  await page.evaluate((sourceId: string) => {
     const panel = document.createElement('div');
     panel.dataset.wheelProbe = 'scrollable';
     Object.assign(panel.style, { position: 'fixed', left: '500px', top: '300px', zIndex: '99999', width: '280px', height: '150px', overflowY: 'auto', background: 'white' });
     panel.innerHTML = '<div style="height:800px">Scrollable probe</div>';
-    document.querySelector('.course-frame[data-source-id="03-data-structures-3"]')!.append(panel);
-  });
+    document.querySelector(`.course-frame[data-source-id="${sourceId}"]`)!.append(panel);
+  }, topic.id);
   const probeGeometry = await page.evaluate(() => {
     const panel = document.querySelector<HTMLElement>('[data-wheel-probe="scrollable"]')!;
     const rect = panel.getBoundingClientRect();
@@ -128,13 +128,13 @@ await withBrowser({ origin: originOption || pathToFileURL(presentation!).href },
   require(panelScroll > 0 && current() === beforeScroll, `Wheel over scrollable content failed: scrollTop=${panelScroll}, route=${current()}, before=${beforeScroll}, probe=${JSON.stringify(probeGeometry)}.`);
   console.log('PASS wheel over scrollable content');
 
-  await page.evaluate(() => {
+  await page.evaluate((sourceId: string) => {
     const control = document.createElement('textarea');
     control.dataset.wheelProbe = 'control';
     Object.assign(control.style, { position: 'fixed', left: '500px', top: '500px', zIndex: '99999', width: '220px', height: '60px' });
-    document.querySelector('.course-frame[data-source-id="03-data-structures-3"]')!.append(control);
+    document.querySelector(`.course-frame[data-source-id="${sourceId}"]`)!.append(control);
     control.focus();
-  });
+  }, topic.id);
   const beforeControl = current();
   await page.mouse.move(600, 520); await page.mouse.wheel({ deltaY: 120 }); await pause(350);
   require(current() === beforeControl, 'Wheel over an editable control navigated the deck.');

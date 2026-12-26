@@ -1,5 +1,5 @@
 class Filter:
-    def init(self):
+    def __init__(self):
         self.blocked = []
 
     def filter(self, sequence):
@@ -7,5 +7,5 @@ class Filter:
 
 
 class SPAMFilter(Filter):  # SPAMFilter is a subclass of Filter
-    def init(self):  # Overrides init method from Filter superclass
+    def __init__(self):  # Overrides __init__ method from Filter superclass
         self.blocked = ["SPAM"]
