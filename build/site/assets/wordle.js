@@ -2,7 +2,7 @@
   'use strict';
   var words = ['crane', 'slate', 'trace', 'audio', 'cider', 'plant', 'spoke', 'grace', 'flint', 'proud', 'charm'];
   var day = Math.floor(Date.now() / 86400000);
-  var answer = words[((day % words.length) + words.length) % words.length];
+  var answer = words[day % words.length];
   var dialog = null;
   var guess = '';
   var guesses = [];
@@ -71,7 +71,6 @@
     return result;
   }
   function render() {
-    if (!dialog) return;
     var rows = dialog.querySelectorAll('.prg-wordle-row');
     for (var r = 0; r < 6; r++) {
       var tiles = rows[r].children;
@@ -89,7 +88,6 @@
     if (key === 'Backspace') guess = guess.slice(0, -1);
     else if (key === 'Enter') {
       if (guess.length !== 5) { dialog.querySelector('.prg-wordle-message').textContent = 'Enter five letters.'; return; }
-      if (!/^[a-z]{5}$/.test(guess)) return;
       var states = score(answer, guess);
       guesses.push({ word: guess, states: states });
       ended = guess === answer || guesses.length === 6;

@@ -4,7 +4,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 DATA: Path = Path(__file__).resolve().parents[2] / "data"
-DAYS: list[str] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
 def load_plays() -> NDArray[np.int64]:

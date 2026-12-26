@@ -22,12 +22,8 @@ export async function buildSite(course: string, template: string, args: string[]
   const manifest = readManifest(path.join(course, '.courseware/fundamentals/marp'));
   const html = fs.readFileSync(path.resolve(course, deliverable(manifest, 'html').path), 'utf8');
   const embedded = html.replace(/<div class="bespoke-marp-note"[^>]*>[\s\S]*?<\/div>/g, '');
-  run('site/build-site.ts', args.filter(arg => arg !== '--'));
+  run('site/build-site.ts', args);
   fs.writeFileSync(path.join(out, 'slides-marp.html'), embedded);
-
-  const shortcut = path.join(course, 'build/site/student-shortcut');
-  fs.mkdirSync(shortcut, { recursive: true });
-  fs.writeFileSync(path.join(shortcut, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=site/index.html"><title>Python Programming exercises</title></head><body><p><a href="site/index.html">Open the Python Programming exercise site</a></p></body></html>\n');
 }
 
 if (import.meta.main) {

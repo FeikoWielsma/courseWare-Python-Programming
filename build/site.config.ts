@@ -2,7 +2,7 @@ import questions from './site/quiz.json';
 import { wordlePlugin } from './site/plugin.ts';
 import { presentationPage } from './site/presentation.ts';
 
-// Shared exercise site. The coordinator supplies course content and quiz questions separately.
+// Shared exercise site.
 export default {
   title: 'Python Programming',
   eyebrow: 'PRG400 · Python Programming',

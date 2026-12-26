@@ -31,7 +31,7 @@ export async function onPages<T>(
 
 /** Real time a click may take to render and finish its transitions before it is reported as stuck. */
 export const settleTimeoutMs = 10000;
-/** Longest transition a click may start, in animation time. The fixed waits these replace read at 650 ms. */
+/** Longest transition a click may start, in animation time. */
 export const longestTransitionMs = 650;
 
 type Page = {

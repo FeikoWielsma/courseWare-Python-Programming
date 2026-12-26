@@ -22,6 +22,7 @@
 // state.check : { name, text }, a test on a name and its result, or absent
 // state.mark : [chipId, ...], the chips the current line made or tested
 import { computed } from 'vue'
+import { lastKnownIn } from './lastKnown.js'
 
 const props = defineProps({ run: { type: Object, required: true }, step: { type: Number, required: true } })
 const rowHeight = 44
@@ -50,15 +51,7 @@ const height = computed(() => Math.max(
   ...Object.values(props.run.places).map(place => place.y + 40),
 ) + 4)
 
-// The nearest earlier state with a value, or the first later one.
-function lastKnown(pick) {
-  const now = pick(state.value)
-  if (now !== undefined) return now
-  const states = props.run.states
-  for (let i = props.step - 1; i >= 0; i--) { const value = pick(states[i]); if (value !== undefined) return value }
-  for (const item of states) { const value = pick(item); if (value !== undefined) return value }
-  return undefined
-}
+const lastKnown = pick => lastKnownIn(props.run.states, props.step, pick)
 const missing = computed(() => lastKnown(item => item.missing) || { key: '', note: '' })
 const check = computed(() => lastKnown(item => item.check) || { name: '', text: '' })
 const names = computed(() => props.run.names.map(name => ({

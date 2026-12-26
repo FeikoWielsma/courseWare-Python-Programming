@@ -50,6 +50,6 @@ except ValueError:
 ```
 
 <template #visual="{ step }">
-<MiddleExceptions :run="run" :step="step" :frame-width="300" :gap="32" :card-width="220" />
+<MiddleExceptions :run="run" :step="step" :card-width="220" />
 </template>
 </DataStructuresRun>

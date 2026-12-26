@@ -55,13 +55,6 @@ def divide (i, j):
 @counter
 @logging
 @benchmark
-# def convertointlist(slist):
-#     ilist = []
-#     for x in slist :
-#         x = int(x)
-#         ilist.append(x)
-#     return ilist
-
 def convertointlist(slist):
     return [int(x) for x in slist]
 

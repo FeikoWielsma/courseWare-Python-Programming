@@ -76,9 +76,8 @@ ignore = [
 "solutions/*/main.py" = ["SIM117"]
 "exercises/starters/*/main.py" = ["SIM117"]
 
-# The modules chapter is *about* the import system: it manipulates sys.path
-# before importing and demonstrates `from x import *`.
-"demos/06-modules/**" = ["E402", "F403", "F405"]
+# The modules chapter is *about* the import system: a demo imports mid-file.
+"demos/06-modules/**" = ["E402"]
 
 # The comprehensions chapter shows the explicit for-loop first and the
 # comprehension second. PERF4xx would flag every one of those first halves,
@@ -89,9 +88,6 @@ ignore = [
 
 # Where the anti-pattern is the lesson, it stays and the rule is turned off for
 # that file with the reason written down. Do not "fix" any of these.
-
-# The conversion-functions slide calls str('abc') to show what str() does.
-"demos/02-variablesanddatatypes/07_conversionfunctions.py" = ["UP018"]
 
 # The tuple demo calls tuple() to show the constructor beside the literal.
 "demos/03-datastructures/06_tuples.py" = ["C408"]
@@ -108,10 +104,6 @@ ignore = [
 "demos/04-controlflow/11_passstatement.py" = ["PIE790"]
 "demos/11-python-classes/01_simplestclass.py" = ["PIE790"]
 
-
-# The syntactic-sugar slide sets map with a lambda beside the comprehension it
-# becomes; the map half is the form being recognised.
-"demos/07_comprehensions/demo14_syntactic_sugar.py" = ["C417"]
 
 # The IO chapter teaches with first, then manual close so older code can be
 # recognised. Modes remain explicit because file modes are part of the lesson.

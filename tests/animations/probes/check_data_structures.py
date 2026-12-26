@@ -30,12 +30,11 @@ import copy
 import io
 import json
 import re
-import shutil
-import subprocess
-import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from browser_states import enrichment_routes, read_states
 
 ROOT = Path(__file__).resolve().parents[3]
 SLIDES = ROOT / "src" / "slidev" / "data-structures"
@@ -404,40 +403,19 @@ const readRoute = async (page, { route, states, kind }) => {
   }
 };
 await withBrowser({ origin }, session => onPages(session, withPage, plan, readRoute));
-console.log(JSON.stringify({ results, unsettled }));
+await Bun.write(process.argv[4], JSON.stringify({ results, unsettled }));
 """
 
 
 def check_browser(slides: list[Slide], origin: str) -> int:
     """Compare each rendered click state with the Python state."""
-    template = Path(subprocess.run(
-        [shutil.which("bun") or "bun", str(ROOT / "build/toolchain.ts"), "--path"],
-        stdout=subprocess.PIPE, text=True, check=True,
-    ).stdout.strip())
-    page_map = ROOT / ".courseware/fundamentals/student/manifest.json"
-    manifest = json.loads(page_map.read_text(encoding="utf-8"))
-    native = [page for page in manifest["pages"] if page["kind"] == "enrichment"]
-    pages = {page["title"]: page["sourceId"] for page in native}
+    pages = enrichment_routes()
     plan = []
     for slide in slides:
         if slide.title not in pages:
             fail(slide.file, "not in the built deck; add it to build/slidev.config.ts enrichments")
         plan.append({"route": pages[slide.title], "states": len(slide.ends), "kind": slide.kind})
-    browser = json.dumps((template / "build/browser.ts").as_posix())
-    with tempfile.TemporaryDirectory() as folder:
-        script = Path(folder) / "read-states.ts"
-        animation = json.dumps((Path(__file__).parent / "browser_support.ts").as_posix())
-        script.write_text(
-            BROWSER_SCRIPT % {"browser": browser, "animation": animation},
-            encoding="utf-8", newline="\n",
-        )
-        result = subprocess.run(
-            [shutil.which("bun") or "bun", str(script), origin, json.dumps(plan)],
-            capture_output=True, text=True, encoding="utf-8", check=False,
-        )
-    if result.returncode:
-        raise RuntimeError(result.stderr[-3000:])
-    reported = json.loads(result.stdout.strip().splitlines()[-1])
+    reported = read_states(BROWSER_SCRIPT, origin, plan)
     rendered = reported["results"]
     checked = 0
     for slide, item in zip(slides, plan, strict=True):

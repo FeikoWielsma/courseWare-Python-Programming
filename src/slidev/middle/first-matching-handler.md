@@ -40,6 +40,6 @@ else:
 ```
 
 <template #visual="{ step }">
-<MiddleExceptions :run="run" :step="step" :frame-width="300" :gap="32" :card-width="240" />
+<MiddleExceptions :run="run" :step="step" :card-width="240" />
 </template>
 </DataStructuresRun>

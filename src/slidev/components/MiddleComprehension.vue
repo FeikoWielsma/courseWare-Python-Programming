@@ -72,18 +72,17 @@ const added = computed(() => sourceCells.value.filter(cell => props.run.states.s
     x: at >= 0 ? slotX(at) : cell.x, y: at >= 0 ? resultY.value : sourceY.value,
   }
 }))
-const itemTag = computed(() => {
+const cursor = computed(() => {
   const states = props.run.states
-  const cursor = state.value.cursor || states.slice(0, props.step).reverse().find(item => item.cursor)?.cursor
+  return state.value.cursor || states.slice(0, props.step).reverse().find(item => item.cursor)?.cursor
     || states.find(item => item.cursor)?.cursor
-  return { shown: Boolean(state.value.cursor), x: cursor ? where(cursor.item).x : props.labelWidth }
 })
+const itemTag = computed(() => ({
+  shown: Boolean(state.value.cursor), x: cursor.value ? where(cursor.value.item).x : props.labelWidth,
+}))
 const rowTag = computed(() => {
   if (!nested.value) return null
-  const states = props.run.states
-  const cursor = state.value.cursor || states.slice(0, props.step).reverse().find(item => item.cursor)?.cursor
-    || states.find(item => item.cursor)?.cursor
-  const row = rows.value.find(item => item.id === cursor?.row) || rows.value[0]
+  const row = rows.value.find(item => item.id === cursor.value?.row) || rows.value[0]
   return { shown: Boolean(state.value.cursor), x: row.x, width: row.width }
 })
 const width = computed(() => Math.max(props.labelWidth + outerWidth.value, slotX(capacity.value)) + 4)

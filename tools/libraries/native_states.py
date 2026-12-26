@@ -540,37 +540,16 @@ def joins() -> dict:
 
 
 DEFINITIONS = [
-    ("lookup", "01-inheritance", "Overriding Methods", "Method Lookup", "StatefulObjects", lookup),
-    (
-        "constructor",
-        "01-inheritance",
-        "Extending with super",
-        "Initialising One Mage",
-        "StatefulObjects",
-        constructor,
-    ),
-    ("tree", "04-web-scraping", "Navigating the Tree", "Traversing a Book Card", "CoreNames", tree),
-    (
-        "session",
-        "05-sqlalchemy",
-        "Session",
-        "A Book Through a Transaction",
-        "StatefulObjects",
-        session,
-    ),
-    ("views", "06-numpy", "Views and Copies", "A View Shares the Photo Buffer", "ArrayGrid", views),
-    (
-        "broadcasting",
-        "06-numpy",
-        "Broadcasting",
-        "Three Factors for Every Pixel",
-        "ArrayGrid",
-        broadcasting,
-    ),
-    ("axes", "06-numpy", "axis Argument", "Reducing Days and Hours", "ArrayGrid", axes),
-    ("selections", "07-pandas", "loc and iloc", "Labels and Positions", "ArrayGrid", selections),
-    ("grouping", "07-pandas", "groupby", "Summing Each Genre", "ArrayGrid", grouping),
-    ("joins", "07-pandas", "Join Types", "Keeping Unmatched Artists", "ArrayGrid", joins),
+    ("lookup", "Method Lookup", "StatefulObjects", lookup),
+    ("constructor", "Initialising One Mage", "StatefulObjects", constructor),
+    ("tree", "Traversing a Book Card", "CoreNames", tree),
+    ("session", "A Book Through a Transaction", "StatefulObjects", session),
+    ("views", "A View Shares the Photo Buffer", "ArrayGrid", views),
+    ("broadcasting", "Three Factors for Every Pixel", "ArrayGrid", broadcasting),
+    ("axes", "Reducing Days and Hours", "ArrayGrid", axes),
+    ("selections", "Labels and Positions", "ArrayGrid", selections),
+    ("grouping", "Summing Each Genre", "ArrayGrid", grouping),
+    ("joins", "Keeping Unmatched Artists", "ArrayGrid", joins),
 ]
 
 
@@ -594,7 +573,7 @@ def markdown(title: str, component: str, spec: dict) -> str:
 
 def main() -> None:
     total = 0
-    for name, _module, _after, title, component, build in DEFINITIONS:
+    for name, title, component, build in DEFINITIONS:
         spec = build()
         path = ROOT / "src" / "slidev" / "native" / f"{name}.md"
         expected = markdown(title, component, spec)

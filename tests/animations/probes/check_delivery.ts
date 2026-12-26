@@ -66,8 +66,8 @@ await withBrowser({ origin: originOption || pathToFileURL(presentation!).href },
   require(forward[0] === '1' && reverse[0] === '0', 'Ordinary forward/reverse reveal failed.');
   console.log(`PASS ordinary reveal forward/reverse: ${topic.id}`);
 
-  // Distinct short gestures used to disappear inside a 700ms lockout. Check
-  // actual navigation state before the visual transition has finished.
+  // Distinct short gestures must each count. Check actual navigation state
+  // before the visual transition has finished.
   await wheel(90); await pause(60);
   require(clickCount() === 1, `First wheel response was delayed: ${current()}.`);
   await pause(120);

@@ -33,7 +33,6 @@ test('site builds its missing deck before rendering, embeds without notes, and h
     await buildSite(course, template, ['--out', 'custom-site']);
     expect(fs.readFileSync(path.join(course, 'custom-site/slides-marp.html'), 'utf8')).toBe('<p>Slides</p>');
     expect(fs.existsSync(path.join(course, 'custom-site/index.html'))).toBe(true);
-    expect(fs.readFileSync(path.join(course, 'build/site/student-shortcut/index.html'), 'utf8')).toContain('site/index.html');
     await expect(buildSite(course, template, ['--out'])).rejects.toThrow('--out requires');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

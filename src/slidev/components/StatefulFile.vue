@@ -24,20 +24,20 @@ import { computed } from 'vue'
 const props = defineProps({
   run: { type: Object, required: true },
   step: { type: Number, required: true },
-  boxWidth: { type: Number, default: 200 },
-  cellWidth: { type: Number, default: 50 },
 })
+const boxWidth = 200
+const cellWidth = 50
 const fileTop = 24
 const cellHeight = 46
 const laneTop = 100
 const lanePitch = 74
 const boxHeight = 56
 const state = computed(() => props.run.states[props.step])
-const x0 = computed(() => props.boxWidth + 40)
+const x0 = boxWidth + 40
 const laneOf = id => props.run.handles.findIndex(handle => handle.id === id)
 const laneY = id => laneTop + laneOf(id) * lanePitch
 const height = computed(() => laneTop + props.run.handles.length * lanePitch - (lanePitch - boxHeight) + 4)
-const width = computed(() => x0.value + props.run.cells.length * props.cellWidth + 70)
+const width = computed(() => x0 + props.run.cells.length * cellWidth + 70)
 
 // The nearest state that knows a file object : now, before or after, so a
 // box fades out (or in) with the content it had.
@@ -59,7 +59,7 @@ const markers = computed(() => handles.value.filter(handle => handle.position !=
   id: handle.id,
   shown: handle.shown && handle.status === 'open',
   on: handle.on,
-  left: x0.value + handle.position * props.cellWidth,
+  left: x0 + handle.position * cellWidth,
   height: handle.top + boxHeight / 2 - (fileTop + cellHeight),
   label: handle.label ?? handle.id,
 })))
@@ -82,10 +82,9 @@ function nearest(i) {
 const cells = computed(() => props.run.cells.map((text, i) => {
   const at = placeIn(state.value, i)
   const read = Boolean(state.value.read) && i >= state.value.read.from && i < state.value.read.to
-  // A newline is shown as Python writes it, whether the run holds the
-  // character itself or its two-character escape.
-  const shown = text === '\n' || text === '\\n' ? '\\n' : text
-  return { key: i, text: shown, where: at ? at.where : 'none', read, left: x0.value + i * props.cellWidth, top: (at || nearest(i)).top }
+  // A newline is shown as Python writes it.
+  const shown = text === '\n' ? '\\n' : text
+  return { key: i, text: shown, where: at ? at.where : 'none', read, left: x0 + i * cellWidth, top: (at || nearest(i)).top }
 }))
 </script>
 

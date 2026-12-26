@@ -21,6 +21,7 @@
 // state.active : [nameId, ...], the names the current line uses
 // state.mark : [rowId, ...], the rows the current line made or changed
 import { computed } from 'vue'
+import { lastKnownIn } from './lastKnown.js'
 
 const props = defineProps({
   run: { type: Object, required: true },
@@ -40,14 +41,7 @@ const height = computed(() => Math.max(
   ...props.run.names.map(name => name.y + boxHeight),
 ) + 4)
 
-function lastKnown(pick) {
-  const states = props.run.states
-  const now = pick(state.value)
-  if (now !== undefined) return now
-  for (let i = props.step - 1; i >= 0; i--) { const value = pick(states[i]); if (value !== undefined) return value }
-  for (const item of states) { const value = pick(item); if (value !== undefined) return value }
-  return undefined
-}
+const lastKnown = pick => lastKnownIn(props.run.states, props.step, pick)
 const names = computed(() => props.run.names.map(name => {
   const value = lastKnown(item => item.names?.[name.id])
   return {
@@ -95,10 +89,10 @@ const lastNext = computed(() => lastKnown(item => (item.next === null ? undefine
 </script>
 
 <template>
-  <div class="stateful-records" :style="{ height: `${height}px` }" :data-records-step="step">
+  <div class="stateful-records" :style="{ height: `${height}px` }">
     <div
       v-for="name in names" :key="name.id" class="name" :class="{ shown: name.shown, on: name.on }"
-      :style="{ left: `${name.x}px`, top: `${name.y}px` }" :data-records-name="name.id"
+      :style="{ left: `${name.x}px`, top: `${name.y}px` }"
     >
       <span class="label" :style="{ width: `${labelWidth}px` }">{{ name.id }}</span>
       <span class="box" :style="{ width: `${name.width}px` }"><span class="text">{{ name.text }}</span><span v-if="name.badge" class="badge">{{ name.badge }}</span></span>
@@ -113,11 +107,11 @@ const lastNext = computed(() => lastKnown(item => (item.next === null ? undefine
     />
     <div
       class="next" :class="{ shown: state.table && nextTop !== null }"
-      :style="{ left: `${table.x - 64}px`, top: `${(nextTop ?? slotTop(lastNext ?? 0)) - 11}px` }" data-records-next
+      :style="{ left: `${table.x - 64}px`, top: `${(nextTop ?? slotTop(lastNext ?? 0)) - 11}px` }"
     >next</div>
     <div
       v-for="row in rows" :key="row.id" class="row" :class="[row.status, { mark: row.mark }]"
-      :style="{ left: `${row.left}px`, top: `${row.top}px` }" :data-records-row="row.id" :data-records-status="row.status"
+      :style="{ left: `${row.left}px`, top: `${row.top}px` }"
     >
       <span v-for="(cell, i) in row.cells" :key="i" class="cell" :style="{ width: `${table.columns[i].width + 2}px` }">{{ cell }}</span>
       <span v-if="row.status === 'pending'" class="tag">not committed</span>

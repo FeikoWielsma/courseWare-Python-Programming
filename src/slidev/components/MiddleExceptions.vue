@@ -11,17 +11,17 @@
 // state.clauses : { 'frameId.clauseId': status }, where status is
 //   'run' (its block is running), 'raised' (its block stopped at the exception),
 //   'match' (the handler that matches), 'unchecked' (a later handler, never
-//   compared), 'skip' (a block that does not run) or 'ran' (finished)
+//   compared) or 'skip' (a block that does not run)
 // state.exception : { id, at: 'frameId.clauseId', handled } | null
 import { computed } from 'vue'
 
 const props = defineProps({
   run: { type: Object, required: true },
   step: { type: Number, required: true },
-  frameWidth: { type: Number, default: 320 },
-  gap: { type: Number, default: 40 },
   cardWidth: { type: Number, default: 260 },
 })
+const frameWidth = 300
+const gap = 32
 const rowHeight = 46
 const frameHead = 32
 const framePad = 10
@@ -114,7 +114,6 @@ const cards = computed(() => Object.entries(props.run.exceptions).map(([id, exce
 .clause.raised small { color: var(--ds-remove); }
 .clause.match { border-color: var(--ds-select); background: var(--ds-select-soft); }
 .clause.match small { color: var(--ds-select); font-weight: 600; }
-.clause.ran { background: var(--ds-panel); border-color: var(--ds-accent); }
 .clause.unchecked, .clause.skip { border-style: dashed; color: var(--ds-muted); background: transparent; opacity: .7; }
 .card {
   position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 6px 12px 7px; border: 2px solid var(--ds-remove); border-radius: 6px;

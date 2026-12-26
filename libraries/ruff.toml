@@ -36,11 +36,6 @@ select = [
     "N",    # PEP 8 naming
 ]
 
-ignore = [
-    # The demos print rather than log, which is the point of a demo.
-    "T201",
-]
-
 [lint.per-file-ignores]
 # Exercise scaffolds supply imports that students use while completing the steps.
 "exercises/starters/**/*.py" = ["F401"]
@@ -53,7 +48,7 @@ ignore = [
 
 [lint.isort]
 # The web exercise imports its own app module and the Wordle package.
-known-first-party = ["scrapers", "wordle", "app"]
+known-first-party = ["wordle", "app"]
 
 [format]
 quote-style = "double"

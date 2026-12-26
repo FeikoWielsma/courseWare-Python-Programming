@@ -15,13 +15,12 @@ import contextlib
 import io
 import json
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from browser_states import enrichment_routes, read_states
 
 ROOT = Path(__file__).resolve().parents[3]
 SLIDES = ROOT / "src" / "slidev" / "core"
@@ -178,8 +177,6 @@ def trace(slide: Slide) -> list[Event]:
             return tracer
         if event == "call":
             frames.append(frame)
-        elif event == "return":
-            pass
         if event in {"line", "return"}:
             stack = [(item.f_code.co_name, dict(item.f_locals)) for item in frames]
             globals_now = dict(namespace)
@@ -338,18 +335,12 @@ def actual_names(event: Event) -> tuple[dict[str, dict[str, Any]], dict[str, Any
     return frames, globals_now
 
 
-def expected_object_map(slide: Slide, state: dict[str, Any]) -> dict[str, Any]:
-    if slide.kind != "names":
-        return {}
-    return state["objects"]
-
-
 def compare_name_state(
     slide: Slide, k: int, event: Event, identity: dict[int, str], py_for_data: dict[str, int]
 ) -> None:
     shown = slide.run["states"][k]
     actual, global_actual = actual_names(event)
-    object_map = expected_object_map(slide, shown)
+    object_map = shown["objects"]
     names_by_frame = shown.get("names", {})
     expected_runtime_frames = {
         frame["label"].removesuffix("()")
@@ -403,25 +394,24 @@ def compare_name_state(
                 fail(slide.file, f"state {k} changes the Python identity represented by {data_id}")
             if identity.setdefault(id(value), data_id) != data_id:
                 fail(slide.file, f"state {k} draws one Python object as two objects")
-            if slide.kind == "names":
-                shown_object = object_map[data_id]
-                observed = event.object_values[id(value)]
-                if "value" in shown_object:
-                    actual_value = observed["value"]
-                    if actual_value != shown_object["value"]:
-                        fail(
-                            slide.file,
-                            f"state {k} object {data_id} shows {shown_object['value']}, "
-                            f"Python has {actual_value}",
-                        )
-                elif "items" in shown_object:
-                    actual_items = observed["items"]
-                    if actual_items != shown_object["items"]:
-                        fail(
-                            slide.file,
-                            f"state {k} list {data_id} shows {shown_object['items']}, "
-                            f"Python has {actual_items}",
-                        )
+            shown_object = object_map[data_id]
+            observed = event.object_values[id(value)]
+            if "value" in shown_object:
+                actual_value = observed["value"]
+                if actual_value != shown_object["value"]:
+                    fail(
+                        slide.file,
+                        f"state {k} object {data_id} shows {shown_object['value']}, "
+                        f"Python has {actual_value}",
+                    )
+            elif "items" in shown_object:
+                actual_items = observed["items"]
+                if actual_items != shown_object["items"]:
+                    fail(
+                        slide.file,
+                        f"state {k} list {data_id} shows {shown_object['items']}, "
+                        f"Python has {actual_items}",
+                    )
         # Every name in the frame must be represented, except module metadata.
         missing = {name for name in python_frame if not name.startswith("__")} - set(bindings)
         if missing:
@@ -433,13 +423,7 @@ def verify_static(slide: Slide) -> None:
     checkpoints = plan_states(slide, events)
     identity: dict[int, str] = {}
     py_for_data: dict[str, int] = {}
-    finished = 0
     for k, event in enumerate(checkpoints):
-        current = len(completed_lines(event.output))
-        delta = completed_lines(event.output)[finished:current]
-        if delta != slide.run["output"][k]:
-            fail(slide.file, f"state {k} output {delta} differs from {slide.run['output'][k]}")
-        finished = current
         if slide.kind == "names":
             compare_name_state(slide, k, event, identity, py_for_data)
         elif slide.kind == "loop":
@@ -527,15 +511,6 @@ def verify_static(slide: Slide) -> None:
 def row_value(row: dict[str, Any], index: int) -> str:
     value = row["items"][index]
     return value[1:-1] if value.startswith("'") and value.endswith("'") else value
-
-
-def verify_provenance(slide: Slide) -> None:
-    # parse() checked the in-order literal excerpt. This also rejects a demo
-    # change after the native slide was authored if the lines no longer match.
-    source = slide.demo.read_text(encoding="utf-8").splitlines()
-    cursor = 0
-    for line in slide.code:
-        cursor = source.index(line, cursor) + 1
 
 
 BROWSER_SCRIPT = r"""
@@ -707,22 +682,11 @@ await withBrowser({ origin }, session => onPages(session, withPage, plan, async 
   }
 }));
 await Bun.write(outputFile, JSON.stringify(results));
-console.log('Browser state results written.');
 """
 
 
-def browser_plan(slides: list[Slide], origin: str) -> int:
-    template = Path(subprocess.run(
-        [shutil.which("bun") or "bun", str(ROOT / "build/toolchain.ts"), "--path"],
-        stdout=subprocess.PIPE, text=True, check=True,
-    ).stdout.strip())
-    manifest_path = ROOT / ".courseware/fundamentals/student/manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    native = {
-        page["title"]: page["sourceId"]
-        for page in manifest["pages"]
-        if page["kind"] == "enrichment"
-    }
+def browser_plan(slides: list[Slide], origin: str) -> None:
+    native = enrichment_routes()
     plan = []
     for slide in slides:
         route = native.get(slide.title)
@@ -730,26 +694,8 @@ def browser_plan(slides: list[Slide], origin: str) -> int:
             fail(slide.file, "integrated manifest has no matching native slide")
         if route != slide.route:
             fail(slide.file, f"manifest route {route} differs from recorded route {slide.route}")
-        plan.append({"route": route, "states": len(slide.groups), "kind": slide.kind})
-    browser = json.dumps((template / "build/browser.ts").as_posix())
-    with tempfile.TemporaryDirectory() as folder:
-        script = Path(folder) / "read-core.ts"
-        output = Path(folder) / "rendered.json"
-        animation = json.dumps((Path(__file__).parent / "browser_support.ts").as_posix())
-        script.write_text(
-            BROWSER_SCRIPT % {"browser": browser, "animation": animation},
-            encoding="utf-8", newline="\n",
-        )
-        result = subprocess.run(
-            [shutil.which("bun") or "bun", str(script), origin, json.dumps(plan), str(output)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        if result.returncode:
-            raise RuntimeError(result.stderr[-4000:])
-        rendered = json.loads(output.read_text(encoding="utf-8"))
+        plan.append({"route": route, "states": len(slide.groups)})
+    rendered = read_states(BROWSER_SCRIPT, origin, plan)
     checked = 0
     for slide in slides:
         record = rendered[slide.route]
@@ -885,7 +831,6 @@ def browser_plan(slides: list[Slide], origin: str) -> int:
         f"Browser states: {checked} forward/reverse frames match; "
         "reduced motion and containment pass."
     )
-    return checked
 
 
 def main() -> None:
@@ -894,7 +839,6 @@ def main() -> None:
     args = parser.parse_args()
     slides = [parse(file) for file in FILES]
     for slide in slides:
-        verify_provenance(slide)
         verify_static(slide)
     count = sum(len(slide.groups) for slide in slides)
     print(

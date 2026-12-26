@@ -12,12 +12,10 @@ import io
 import json
 import re
 import shutil
-import sqlite3
 import struct
 import sys
 import tempfile
 import zlib
-from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
@@ -197,11 +195,6 @@ def main() -> None:
     (DATA / "listening.log").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n",
     )
-    with tempfile.TemporaryDirectory() as directory:
-        database = Path(directory) / "tracks.db"
-        with closing(sqlite3.connect(database)) as connection:
-            tracks.to_sql("tracks", connection, index=False)
-        (DATA / "tracks.db").write_bytes(database.read_bytes())
     tracks.sort_values("plays", ascending=False).to_csv(
         DATA / "tracks-report.csv", index=False, lineterminator="\n",
     )

@@ -5,9 +5,9 @@
 // item to item, and to the next row when a later loop rebinds the same name.
 // Each item records what its pass did, so the final state reads on its own.
 //
-// run.rows : [{ id, label, variable, items: [...], width? }], top to bottom
+// run.rows : [{ id, label, variable, items: [...], width }], top to bottom
 // state.cursor : { row, at } | null, the item the loop variable refers to
-// state.status : { rowId: ['ran' | 'skip' | 'stop' | 'never' | '', ...] };
+// state.status : { rowId: ['ran' | 'stop' | 'never' | '', ...] };
 //   '' is an item not reached yet, 'never' one the loop will not reach
 // state.ended : [rowId, ...], loops that ran out of items
 import { computed } from 'vue'
@@ -16,23 +16,20 @@ const props = defineProps({
   run: { type: Object, required: true },
   step: { type: Number, required: true },
   labelWidth: { type: Number, default: 170 },
-  tileWidth: { type: Number, default: 58 },
 })
 const tileGap = 8
-const tileHeight = 50
 const rowPitch = 112
 const tileTop = 32
 const endWidth = 132
 const state = computed(() => props.run.states[props.step])
-const words = { skip: 'continue', stop: 'break' }
+const words = { stop: 'break' }
 
-const tileX = (row, i) => props.labelWidth + i * ((row.width || props.tileWidth) + tileGap)
+const tileX = (row, i) => props.labelWidth + i * (row.width + tileGap)
 const rows = computed(() => props.run.rows.map((row, r) => {
-  const width = row.width || props.tileWidth
   const status = state.value.status?.[row.id] || []
   const cursorHere = state.value.cursor?.row === row.id
   return {
-    ...row, y: r * rowPitch, width,
+    ...row, y: r * rowPitch,
     ended: (state.value.ended || []).includes(row.id),
     endX: tileX(row, row.items.length) + 10,
     tiles: row.items.map((text, i) => ({
@@ -50,7 +47,7 @@ const cursor = computed(() => {
   if (!at) at = states.slice(0, props.step).reverse().find(item => item.cursor)?.cursor || states.find(item => item.cursor).cursor
   const r = props.run.rows.findIndex(row => row.id === at.row)
   const row = props.run.rows[r]
-  return { shown, name: row.variable, x: tileX(row, at.at), y: r * rowPitch, width: row.width || props.tileWidth }
+  return { shown, name: row.variable, x: tileX(row, at.at), y: r * rowPitch, width: row.width }
 })
 const width = computed(() => Math.max(...rows.value.map(row => row.endX + endWidth)))
 </script>
@@ -87,8 +84,6 @@ const width = computed(() => Math.max(...rows.value.map(row => row.endX + endWid
 }
 .tile small { position: absolute; left: -12px; right: -12px; top: 52px; text-align: center; font-size: 13px; letter-spacing: .04em; }
 .tile.ran { background: var(--ds-panel); border-color: var(--ds-accent); }
-.tile.skip { background: var(--ds-change-soft); border-color: var(--ds-change); border-style: dashed; color: var(--ds-change); }
-.tile.skip small { color: var(--ds-change); }
 .tile.stop { background: var(--ds-remove-soft); border-color: var(--ds-remove); color: var(--ds-remove); }
 .tile.stop small { color: var(--ds-remove); }
 .tile.never { opacity: .45; border-style: dashed; color: var(--ds-muted); }
